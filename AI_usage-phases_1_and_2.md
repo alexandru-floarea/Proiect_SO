@@ -1,14 +1,14 @@
-# Raport utilizare AI - Faza 1 si 2
+# AI Usage Report - Phases 1 and 2
 
-**Tool folosit:** Gemini
+**Tool used:** Gemini
 
-### Faza 1: Filtrarea
-**Ce am cerut:** Am avut nevoie de o baza de plecare pentru a face parse_condition si match_condition lucrand cu strtok si string-uri.
-**Ce am modificat:** AI-ul incerca sa faca "atoi" pe string-uri (pe category). Am adaptat codul manual sa diferentieze: facem "atoi" doar pentru field-ul "severity", altfel comparam string-urile cu "strcmp".
-**Ce am invatat:** Am inteles cum "taie" strtok string-ul si cum sa fiu mult mai atent cu conversia tipurilor in C inainte de a compila cod sugerat automat.
+### Phase 1: Filtering and String Parsing
+**What I asked:** I needed a starting point for parsing the condition string using `strtok` (`parse_condition`) and matching it against the report data (`match_condition`).
+**What I changed:** The AI initially tried to use `atoi` on all fields, including strings like the category. I manually adapted the code to differentiate between data types: I use `atoi` only for the "severity" field, and `strcmp` for string fields like "category".
+**What I learned:** I understood how `strtok` modifies the original string by inserting null terminators, and I realized that in C, I always have to manually double-check data types before compiling AI-generated code.
 
-### Faza 2: Procese si Semnale
-**Ce am cerut:** 1. Am cerut un exemplu despre cum se foloseste functia sigaction in loc de signal(), asa cum impunea restrictia.
-2. Am intrebat cum se leaga fork() de familia exec() pentru a rula comanda "rm -rf" fara sa distrug procesul principal.
-**Ce am modificat:** Am inclus in functia de adaugare a raportului logica de extragere a PID-ului din fisierul .monitor_pid si aplicarea functiei kill(pid, SIGUSR1), pe care apoi o verific ca sa loghez corect in fisierul districtului starea notificarii.
-**Ce am invatat:** Am invatat ca execlp "inghite" procesul copil si nu se mai intoarce in programul de C, de aceea e obligatoriu sa folosesc fork() inainte si wait() in parinte. De asemenea, in handler-ele de semnale e periculos sa folosim functii complexe ca printf, asa ca am folosit functia write direct pe descriptor.
+### Phase 2: Processes and Signals
+**What I asked:** 1. I asked for an example of how to use `sigaction` instead of the older `signal()` function, as required by the assignment restrictions.
+2. I asked how to combine `fork()` and `exec()` to run the "rm -rf" command without destroying my main `city_manager` process.
+**What I changed:** I integrated the logic to extract the monitor's PID from the hidden `.monitor_pid` file directly into my `add_report` function. I used `kill(pid, SIGUSR1)` to send the signal and added a manual check to log whether the notification was successful or not.
+**What I learned:** I learned that functions from the `exec` family completely replace the calling process, which is why it's mandatory to use `fork()` first and `wait()` in the parent process. Also, I learned that using complex functions like `printf` inside signal handlers is unsafe, so I used `write()` directly on the standard output instead.
